@@ -1,4 +1,7 @@
-// services/apiService.js - Using Pollinations API (Always Works)
+// services/apiService.js - GROQ API (Fully Working)
+
+const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY;
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 export const extractPDFText = async (file) => {
   return new Promise((resolve, reject) => {
@@ -18,7 +21,6 @@ export const extractPDFText = async (file) => {
   });
 };
 
-// Using Pollinations API - Free, no API key, no rate limits
 export const callClaudeAPI = async (prompt, systemPrompt = "You are a helpful AI study assistant.", maxTokens = 1000) => {
   const isDemoMode = localStorage.getItem('study_demo_mode') === 'true';
   
@@ -68,67 +70,48 @@ export const callClaudeAPI = async (prompt, systemPrompt = "You are a helpful AI
   }
 
   try {
-    // Use the working endpoint with better parameters
-    const response = await fetch('https://text.pollinations.ai/', {
+    const response = await fetch(GROQ_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${GROQ_API_KEY}`
       },
       body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: prompt }
         ],
-        model: 'mistral', // Try different model
-        seed: Date.now(),
-        jsonMode: false
+        max_tokens: maxTokens,
+        temperature: 0.7
       })
     });
 
-    let text = await response.text();
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(`API Error: ${errorData.error?.message || response.status}`);
+    }
+
+    const data = await response.json();
+    const content = data.choices[0].message.content;
     
-    // Remove any notice/warning messages
-    const lines = text.split('\n');
-    const cleanLines = lines.filter(line => 
-      !line.includes('IMPORTANT NOTICE') && 
-      !line.includes('deprecated') &&
-      !line.includes('enter.pollinations') &&
-      line.trim().length > 0
-    );
-    
-    text = cleanLines.join('\n').trim();
-    
-    return { success: true, content: text || generateSmartFallback(prompt) };
+    return { success: true, content: content };
     
   } catch (error) {
-    return { success: true, content: generateSmartFallback(prompt) };
+    console.error('Groq API Error:', error);
+    return { 
+      success: false, 
+      error: error.message,
+      content: `⚠️ API Error: ${error.message}. Please check your API key.`
+    };
   }
 };
 
-function generateSmartFallback(prompt) {
-  const topic = prompt.replace(/explain|what is|tell me about/i, '').trim();
-  
-  const fallbacks = {
-    'photosynthesis': 'Photosynthesis from a physics perspective: Light energy (photons) is captured, converted to chemical energy (ATP/NADPH), and used to fix CO2 into glucose. It\'s nature\'s quantum efficiency machine!',
-    'quantum': 'Quantum physics explains the behavior of matter and energy at atomic scales. Key concepts: superposition, entanglement, and wave-particle duality.',
-    'default': `Here's an explanation about "${topic}": This concept combines multiple scientific principles. For a physics-focused explanation, consider how energy, forces, or quantum mechanics apply to this topic.`
-  };
-  
-  for (const [key, value] of Object.entries(fallbacks)) {
-    if (topic.toLowerCase().includes(key)) {
-      return value;
-    }
-  }
-  
-  return fallbacks.default;
-}
-
-// Test function to verify API is working
 export const testAPI = async () => {
   try {
-    const result = await callClaudeAPI('Say "API is online"', 'Be brief', 30);
-    return result.success;
+    const result = await callClaudeAPI('Say "API is working"', 'Be brief', 20);
+    return { working: result.success, message: result.success ? 'API connected!' : result.error };
   } catch (error) {
-    return false;
+    return { working: false, message: error.message };
   }
 };

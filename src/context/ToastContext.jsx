@@ -26,38 +26,44 @@ export function ToastProvider({ children }) {
       {/* Toast Container - Bottom Right */}
       <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-3">
         {toasts.map((toast) => {
-          let borderClass = 'border-l-4 border-blue-500';
+          let containerClass = 'bg-purple-50 dark:bg-purple-900/30 border-l-4 border-purple-500';
+          let textClass = 'text-purple-800 dark:text-purple-200';
           let Icon = Info;
-          let iconColor = 'text-blue-500';
+          let iconColor = 'text-purple-500';
+          let progressColor = '#a855f7'; // purple-500
           
           if (toast.type === 'success') {
-            borderClass = 'border-l-4 border-green-500';
+            containerClass = 'bg-green-50 dark:bg-green-900/30 border-l-4 border-green-500';
+            textClass = 'text-green-800 dark:text-green-200';
             Icon = CheckCircle;
             iconColor = 'text-green-500';
+            progressColor = '#22c55e'; // green-500
           } else if (toast.type === 'error') {
-            borderClass = 'border-l-4 border-red-500';
+            containerClass = 'bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500';
+            textClass = 'text-red-800 dark:text-red-200';
             Icon = AlertCircle;
             iconColor = 'text-red-500';
+            progressColor = '#ef4444'; // red-500
           }
 
           return (
             <div
               key={toast.id}
-              className={`relative overflow-hidden min-w-[300px] flex items-start gap-3 bg-white p-4 rounded-xl shadow-xl ${borderClass} animate-slide-in-left transition-all duration-300 ease-in-out`}
+              className={`relative overflow-hidden min-w-[300px] flex items-start gap-3 p-4 rounded-xl shadow-xl ${containerClass} animate-slide-in-left transition-all duration-300 ease-in-out`}
             >
               <Icon className={`mt-0.5 ${iconColor}`} size={20} />
               <div className="flex-1">
-                <p className="text-gray-800 font-medium">{toast.message}</p>
+                <p className={`font-medium ${textClass}`}>{toast.message}</p>
               </div>
               <button 
                 onClick={() => removeToast(toast.id)}
-                className="text-gray-400 hover:text-gray-600 transition-colors shrink-0 z-10"
+                className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors shrink-0 z-10"
               >
                 <X size={18} />
               </button>
               
               {/* Progress bar */}
-              <div className={`absolute bottom-0 left-0 h-1 animate-shrink rounded-bl-xl`} style={{ backgroundColor: toast.type === 'success' ? '#22c55e' : toast.type === 'error' ? '#ef4444' : '#3b82f6' }}></div>
+              <div className="absolute bottom-0 left-0 h-1 animate-shrink rounded-bl-xl" style={{ backgroundColor: progressColor }}></div>
             </div>
           );
         })}

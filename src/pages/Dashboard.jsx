@@ -1,73 +1,128 @@
-import React, { useEffect, useState } from 'react';
-import { BookOpen, Zap, Award } from 'lucide-react';
-import { callClaudeAPI } from '../services/apiService';
+/**
+ * Dashboard.jsx — Premium AI Learning Assistant Dashboard
+ * Assembles all dashboard sections with staggered page-level animations.
+ * Motion-first design with scroll-triggered reveals.
+ */
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Sparkles, ArrowRight } from 'lucide-react';
+import StatsCards from '../components/dashboard/StatsCards';
+import LearningChart from '../components/dashboard/LearningChart';
+import StreakCalendar from '../components/dashboard/StreakCalendar';
+import QuickActions from '../components/dashboard/QuickActions';
+import RecentActivity from '../components/dashboard/RecentActivity';
+import AIRecommendations from '../components/dashboard/AIRecommendations';
+import AIAssistantInput from '../components/dashboard/AIAssistantInput';
+import UpgradeBanner from '../components/dashboard/UpgradeBanner';
 
-export default function Dashboard() {
-  const [stats, setStats] = useState({ sessions: 0, topics: 0, quizzes: 0 });
-  const [apiStatus, setApiStatus] = useState(null);
+/* ─── Page-level stagger container ─── */
+const pageVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
+};
+const sectionVariants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 260, damping: 24 },
+  },
+};
 
-  const testAPI = async () => {
-    const result = await callClaudeAPI('Say API is working', '', 20);
-    setApiStatus(result.success ? '✅ API Working!' : '❌ API Failed');
-  };
-
-  useEffect(() => {
-    const savedStats = {
-      sessions: parseInt(localStorage.getItem('study_sessions') || '0', 10),
-      topics: parseInt(localStorage.getItem('study_topics') || '0', 10),
-      quizzes: parseInt(localStorage.getItem('study_quizzes') || '0', 10)
-    };
-    
-    if (savedStats.sessions === 0) {
-      savedStats.sessions = 1;
-      localStorage.setItem('study_sessions', '1');
-    }
-
-    setStats(savedStats);
-  }, []);
-
-  const cards = [
-    { title: "Sessions today", value: stats.sessions, icon: BookOpen, color: "text-blue-500", bg: "bg-blue-100" },
-    { title: "Topics explored", value: stats.topics, icon: Zap, color: "text-amber-500", bg: "bg-amber-100" },
-    { title: "Quizzes taken", value: stats.quizzes, icon: Award, color: "text-green-500", bg: "bg-green-100" },
-  ];
+/* ─── Greeting Header ─── */
+function GreetingHeader() {
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
 
   return (
-    <div className="max-w-5xl mx-auto p-2 md:p-6 space-y-8 animate-fade-in">
-      <div className="mb-6 md:mb-8">
-        <h1 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight">Welcome back! 👋</h1>
-        <p className="text-gray-500 mt-2 text-lg">Here's an overview of your learning journey.</p>
+    <motion.div
+      initial={{ opacity: 0, y: -16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.05 }}
+      className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8"
+    >
+      <div>
+        <motion.div
+          initial={{ opacity: 0, x: -12 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2, type: 'spring', stiffness: 300, damping: 24 }}
+          className="flex items-center gap-2 mb-2"
+        >
+          <span className="text-xs font-medium text-[#94A3B8] bg-white/[0.04] px-3 py-1 rounded-full border border-white/[0.06]">
+            ✨ AI-Powered Learning
+          </span>
+        </motion.div>
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#F8FAFC] tracking-tight">
+          {greeting},{' '}
+          <span className="bg-gradient-to-r from-[#7C3AED] via-[#A855F7] to-[#06B6D4] bg-clip-text text-transparent">
+            Abhay
+          </span>
+        </h1>
+        <p className="text-sm text-[#94A3B8] mt-1.5">
+          Here's your learning overview for today. Keep the momentum going!
+        </p>
       </div>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.4, type: 'spring', stiffness: 300, damping: 20 }}
+        className="flex items-center gap-2"
+      >
+        <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#121826]/60 border border-white/[0.06] text-xs text-[#94A3B8]">
+          <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          AI Status: Online
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-        {cards.map((card, index) => {
-          const Icon = card.icon;
-          return (
-            <div 
-              key={index} 
-              className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center space-x-5 hover:shadow-md transition-all duration-300 hover:-translate-y-1 animate-slide-in-up"
-              style={{ animationDelay: index * 100 + 'ms', opacity: 0 }}
-            >
-              <div className={`p-4 rounded-2xl ${card.bg}`}>
-                <Icon size={32} className={card.color} />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-1">{card.title}</p>
-                <p className="text-4xl font-black text-gray-900">{card.value}</p>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      
-      <div className="bg-primary/5 rounded-3xl p-8 md:p-10 text-center border border-primary/20 mt-10 md:mt-12 transition-all hover:bg-primary/10">
-        <h2 className="text-2xl font-bold text-primary mb-3">Ready to learn something new?</h2>
-        <p className="text-gray-600 mb-8 max-w-lg mx-auto text-lg">Head over to the Explain or Quiz tabs to start a new learning session and boost your stats.</p>
-        <button onClick={testAPI} className="bg-purple-100 px-4 py-2 rounded">
-          Test API
-        </button>
-        {apiStatus && <p className="mt-2">{apiStatus}</p>}
-      </div>
-    </div>
+export default function Dashboard() {
+  return (
+    <motion.div
+      variants={pageVariants}
+      initial="hidden"
+      animate="visible"
+      className="max-w-[1200px] mx-auto space-y-8"
+    >
+      {/* ── Greeting ── */}
+      <GreetingHeader />
+
+      {/* ── Stats Grid ── */}
+      <motion.section variants={sectionVariants}>
+        <StatsCards />
+      </motion.section>
+
+      {/* ── Chart + Streak Row ── */}
+      <motion.section variants={sectionVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <LearningChart />
+        <StreakCalendar />
+      </motion.section>
+
+      {/* ── Quick Actions ── */}
+      <motion.section variants={sectionVariants}>
+        <QuickActions />
+      </motion.section>
+
+      {/* ── AI Input ── */}
+      <motion.section variants={sectionVariants}>
+        <AIAssistantInput />
+      </motion.section>
+
+      {/* ── Activity + Recommendations Row ── */}
+      <motion.section variants={sectionVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <RecentActivity />
+        <AIRecommendations />
+      </motion.section>
+
+      {/* ── Upgrade Banner ── */}
+      <motion.section variants={sectionVariants}>
+        <UpgradeBanner />
+      </motion.section>
+
+      {/* Bottom spacer */}
+      <div className="h-8" />
+    </motion.div>
   );
 }

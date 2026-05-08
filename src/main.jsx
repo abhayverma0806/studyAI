@@ -5,12 +5,19 @@ import App from './App.jsx'
 import { StudyProvider } from './context/StudyContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 
+import { ThemeProvider } from './context/ThemeContext.jsx'
+import { TTSProvider } from './context/TTSContext.jsx'
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ToastProvider>
-      <StudyProvider>
-        <App />
-      </StudyProvider>
-    </ToastProvider>
+    <ThemeProvider>
+      <TTSProvider>
+        <ToastProvider>
+          <StudyProvider>
+            <App />
+          </StudyProvider>
+        </ToastProvider>
+      </TTSProvider>
+    </ThemeProvider>
   </StrictMode>,
 )

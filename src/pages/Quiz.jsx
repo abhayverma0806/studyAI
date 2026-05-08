@@ -5,6 +5,8 @@ import { useToast } from '../context/ToastContext';
 import { generateQuiz } from '../services/quizService';
 import InputSection from '../components/InputSection';
 
+import TTSControls from '../components/TTSControls';
+
 export default function Quiz() {
   const { currentTopic, pdfText, isLoading, setIsLoading, addTopicToHistory } = useStudyContext();
   const { addToast } = useToast();
@@ -70,7 +72,7 @@ export default function Quiz() {
 
   return (
     <div className="max-w-4xl mx-auto p-2 md:p-6">
-      <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+      <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100 mb-6 flex items-center gap-2">
         <Target className="text-primary" /> Practice Quiz
       </h1>
       
@@ -90,7 +92,7 @@ export default function Quiz() {
       {isLoading && (
         <div className="space-y-8 animate-fade-in">
           {[1, 2, 3, 4].map(i => (
-            <div key={i} className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100">
+            <div key={i} className="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
               <div className="h-6 skeleton-shimmer rounded-md w-3/4 mb-8"></div>
               <div className="space-y-4">
                 {[1, 2, 3, 4].map(j => (
@@ -109,29 +111,32 @@ export default function Quiz() {
             const selectedOpt = userAnswers[qIndex];
             
             return (
-              <div key={qIndex} className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 animate-slide-in-up" style={{ animationDelay: qIndex * 100 + 'ms', opacity: 0 }}>
-                <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-6 leading-snug">
-                  {qIndex + 1}. {q.question}
-                </h3>
+              <div key={qIndex} className="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 animate-slide-in-up" style={{ animationDelay: qIndex * 100 + 'ms', opacity: 0 }}>
+                <div className="flex justify-between items-start mb-6">
+                  <h3 className="text-lg md:text-xl font-bold text-gray-900 dark:text-gray-100 leading-snug">
+                    {qIndex + 1}. {q.question}
+                  </h3>
+                  <TTSControls text={q.question} />
+                </div>
                 <div className="space-y-3">
                   {q.options.map((opt, oIndex) => {
                     const isSelected = selectedOpt === oIndex;
                     const isCorrectOption = q.correctAnswer === oIndex;
                     
-                    let btnClass = "border-gray-200 hover:border-primary/50 hover:bg-primary/5 text-gray-700";
+                    let btnClass = "border-gray-200 dark:border-gray-700 hover:border-primary/50 dark:hover:border-primary/50 hover:bg-primary/5 dark:hover:bg-primary/10 text-gray-700 dark:text-gray-300";
                     let Icon = null;
 
                     if (isSelected && !hasSubmitted) {
-                      btnClass = "border-primary bg-primary/10 text-primary font-bold shadow-sm scale-[1.01]";
+                      btnClass = "border-primary bg-primary/10 dark:bg-primary/20 text-primary dark:text-purple-400 font-bold shadow-sm scale-[1.01]";
                     } else if (hasSubmitted) {
                       if (isCorrectOption) {
-                        btnClass = "border-green-500 bg-green-50 text-green-700 font-bold shadow-sm scale-[1.01]";
-                        Icon = <CheckCircle2 size={20} className="text-green-500 shrink-0" />;
+                        btnClass = "border-green-500 dark:border-green-600 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-bold shadow-sm scale-[1.01]";
+                        Icon = <CheckCircle2 size={20} className="text-green-500 dark:text-green-400 shrink-0" />;
                       } else if (isSelected && !isCorrectOption) {
-                        btnClass = "border-red-500 bg-red-50 text-red-700 font-bold";
-                        Icon = <XCircle size={20} className="text-red-500 shrink-0" />;
+                        btnClass = "border-red-500 dark:border-red-600 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 font-bold";
+                        Icon = <XCircle size={20} className="text-red-500 dark:text-red-400 shrink-0" />;
                       } else {
-                        btnClass = "border-gray-100 bg-gray-50 text-gray-400 opacity-60";
+                        btnClass = "border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 text-gray-400 dark:text-gray-500 opacity-60";
                       }
                     }
 
@@ -150,7 +155,7 @@ export default function Quiz() {
                 </div>
                 
                 {hasSubmitted && (
-                  <div className={`mt-6 p-5 rounded-2xl text-sm md:text-base animate-slide-in-up ${selectedOpt === q.correctAnswer ? 'bg-green-50 text-green-800 border border-green-100' : 'bg-red-50 text-red-800 border border-red-100'}`}>
+                  <div className={`mt-6 p-5 rounded-2xl text-sm md:text-base animate-slide-in-up ${selectedOpt === q.correctAnswer ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 border border-green-100 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 border border-red-100 dark:border-red-800'}`}>
                     <span className="font-bold mr-2">{selectedOpt === q.correctAnswer ? 'Correct!' : 'Incorrect.'}</span>
                     <span className="opacity-90">{q.explanation}</span>
                   </div>
@@ -169,20 +174,20 @@ export default function Quiz() {
               </button>
             </div>
           ) : (
-            <div className="bg-white p-8 md:p-10 rounded-3xl shadow-xl border-2 border-primary/20 text-center mb-12 animate-fade-in relative overflow-hidden">
-              <div className="absolute inset-0 bg-primary/5"></div>
+            <div className="bg-white dark:bg-gray-800 p-8 md:p-10 rounded-3xl shadow-xl border-2 border-primary/20 dark:border-primary/30 text-center mb-12 animate-fade-in relative overflow-hidden">
+              <div className="absolute inset-0 bg-primary/5 dark:bg-primary/10"></div>
               <div className="relative z-10">
-                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Quiz Complete!</h2>
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">Quiz Complete!</h2>
                 <div className="text-6xl md:text-7xl font-black text-primary my-8 drop-shadow-sm">
-                  {score} <span className="text-3xl text-gray-400">/ {questions.length}</span>
+                  {score} <span className="text-3xl text-gray-400 dark:text-gray-500">/ {questions.length}</span>
                 </div>
-                <p className="text-lg text-gray-600 mb-10 max-w-md mx-auto">
+                <p className="text-lg text-gray-600 dark:text-gray-400 mb-10 max-w-md mx-auto">
                   {score === questions.length ? "Outstanding! You've mastered this topic." : "Good effort! Review the explanations to improve."}
                 </p>
                 <div className="flex justify-center gap-4">
                   <button 
                     onClick={() => setQuestions([])} 
-                    className="px-8 py-4 bg-white border-2 border-primary text-primary rounded-xl font-bold hover:bg-primary/5 transition-all duration-300 flex items-center gap-2 shadow-sm transform hover:-translate-y-1"
+                    className="px-8 py-4 bg-white dark:bg-gray-800 border-2 border-primary text-primary dark:text-purple-400 rounded-xl font-bold hover:bg-primary/5 dark:hover:bg-primary/10 transition-all duration-300 flex items-center gap-2 shadow-sm transform hover:-translate-y-1"
                   >
                     <RefreshCw size={20} /> Try Another Topic
                   </button>

@@ -5,8 +5,11 @@ import Explain from './pages/Explain';
 import Summarize from './pages/Summarize';
 import Quiz from './pages/Quiz';
 import Chat from './pages/Chat';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 
 function App() {
+  useKeyboardShortcuts();
+
   return (
     <BrowserRouter>
       <Routes>

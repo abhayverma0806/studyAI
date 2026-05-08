@@ -5,6 +5,8 @@ import { useToast } from '../context/ToastContext';
 import { summarizeTopic } from '../services/summarizeService';
 import InputSection from '../components/InputSection';
 
+import TTSControls from '../components/TTSControls';
+
 export default function Summarize() {
   const { currentTopic, pdfText, isLoading, setIsLoading, addTopicToHistory } = useStudyContext();
   const { addToast } = useToast();
@@ -40,7 +42,7 @@ export default function Summarize() {
 
   return (
     <div className="max-w-4xl mx-auto p-2 md:p-6">
-      <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+      <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100 mb-6 flex items-center gap-2">
         <FileText className="text-primary" /> Smart Summarizer
       </h1>
       
@@ -64,7 +66,7 @@ export default function Summarize() {
       </div>
 
       {isLoading && points.length === 0 && (
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8 animate-fade-in">
+        <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 md:p-8 animate-fade-in">
           <div className="h-8 skeleton-shimmer rounded-lg w-1/3 mb-8"></div>
           <div className="space-y-6">
             {[1, 2, 3, 4, 5].map(i => (
@@ -78,20 +80,23 @@ export default function Summarize() {
       )}
 
       {points.length > 0 && !isLoading && (
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8">
-          <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-6 border-b pb-4">
-            Summary of "{currentTopic || 'Document'}"
-          </h2>
+        <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 md:p-8">
+          <div className="flex justify-between items-start mb-6 border-b dark:border-gray-700 pb-4">
+            <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">
+              Summary of "{currentTopic || 'Document'}"
+            </h2>
+            <TTSControls text={points.join('. ')} />
+          </div>
           
           <ul className="space-y-4">
             {points.map((point, index) => (
               <li 
                 key={index} 
-                className="flex items-start gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors animate-slide-in-left"
+                className="flex items-start gap-4 p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors animate-slide-in-left"
                 style={{ animationDelay: index * 100 + 'ms', opacity: 0 }}
               >
                 <CheckCircle2 className="text-primary shrink-0 mt-0.5" size={24} />
-                <span className="text-gray-700 leading-relaxed text-lg">{point}</span>
+                <span className="text-gray-700 dark:text-gray-300 leading-relaxed text-lg">{point}</span>
               </li>
             ))}
           </ul>
